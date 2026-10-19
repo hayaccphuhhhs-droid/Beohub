@@ -1,178 +1,66 @@
--- ============================================
--- 🔧 BEOHUB - SIÊU FIX LAG (TỰ ĐỘNG)
--- ============================================
--- Cách dùng: Paste vào executor, chạy là xong
--- Không cần UI, không cần bấm gì thêm
--- Fix lag tự động ngay lập tức!
--- ============================================
-
 local Players = game:GetService("Players")
-local Lighting = game:GetService("Lighting")
-local Workspace = game:GetService("Workspace")
 local RunService = game:GetService("RunService")
-local Terrain = Workspace:FindFirstChildOfClass("Terrain")
-local player = Players.LocalPlayer
+local Lighting = game:GetService("Lighting")
+local lp = Players.LocalPlayer
+local terrain = workspace:FindFirstChildOfClass("Terrain")
 
-print("🔧 Đang áp dụng Siêu Fix Lag...")
+for _, v in pairs(Lighting:GetChildren()) do
+    if v:IsA("Atmosphere") or v:IsA("Sky") or v:IsA("Clouds") then
+        v:Destroy()
+    end
+end
+Lighting.GlobalShadows = false
+Lighting.FogEnd = 9e9
+Lighting.FogStart = 9e9
 
----------------------------------------------------------
--- XÓA HẾT VFX (Chỉ map, không chạm vào nhân vật)
----------------------------------------------------------
-local function removeAllVFX()
-    for _, obj in pairs(Workspace:GetDescendants()) do
-        -- Bỏ qua nếu nằm trong nhân vật người chơi
-        local parent = obj.Parent
-        local isCharacter = false
-        while parent do
-            if parent:FindFirstChildOfClass("Humanoid") then
-                isCharacter = true
-                break
-            end
-            parent = parent.Parent
-        end
-        if isCharacter then continue end
-        
-        if obj:IsA("ParticleEmitter") or obj:IsA("Smoke") or obj:IsA("Fire") or 
-           obj:IsA("Sparkles") or obj:IsA("Trail") or obj:IsA("Beam") or 
-           obj:IsA("Explosion") or obj:IsA("PointLight") or obj:IsA("SpotLight") or
-           obj:IsA("SurfaceLight") or obj:IsA("BloomEffect") or obj:IsA("BlurEffect") or
-           obj:IsA("SunRaysEffect") or obj:IsA("ColorCorrectionEffect") or
-           obj:IsA("Atmosphere") or obj:IsA("Sky") or obj:IsA("Clouds") then
-            obj:Destroy()
-        end
+pcall(function()
+    settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+end)
+
+for _, v in pairs(workspace:GetDescendants()) do
+    if v:IsA("Texture") or v:IsA("Decal") or v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Smoke") or v:IsA("Fire") then
+        v:Destroy()
+    elseif v:IsA("BasePart") then
+        v.CastShadow = false
     end
 end
 
----------------------------------------------------------
--- LÀM MỊN KHỐI (Chỉ map, không chạm nhân vật)
----------------------------------------------------------
-local function optimizeParts()
-    for _, obj in pairs(Workspace:GetDescendants()) do
-        -- Bỏ qua nếu nằm trong nhân vật
-        local parent = obj.Parent
-        local isCharacter = false
-        while parent do
-            if parent:FindFirstChildOfClass("Humanoid") then
-                isCharacter = true
-                break
-            end
-            parent = parent.Parent
-        end
-        if isCharacter then continue end
-        
-        if obj:IsA("BasePart") and not obj:IsA("MeshPart") then
-            obj.Material = Enum.Material.SmoothPlastic
-            obj.Reflectance = 0
-            obj.CastShadow = false
-            
-            -- Xóa xương mù (Joint) - chỉ xóa của map
-            for _, joint in pairs(obj:GetJoints()) do
-                if joint:IsA("Joint") or joint:IsA("Motor") or joint:IsA("Snap") then
-                    joint:Destroy()
-                end
-            end
-        end
-        
-        -- Xóa MeshPart phụ tạp
-        if obj:IsA("MeshPart") then
-            obj.Material = Enum.Material.SmoothPlastic
-            obj.Reflectance = 0
-            obj.CastShadow = false
-            if obj.MeshId ~= "" then
-                obj.MeshId = ""
-            end
-        end
-        
-        -- Xóa các Joint/Constraint rác
-        if obj:IsA("Motor") or obj:IsA("Rotor") or obj:IsA("Hinge") or 
-           obj:IsA("VelocityMotor") or obj:IsA("Spring") or obj:IsA("RopeJoint") then
-            obj:Destroy()
-        end
-    end
-end
-
----------------------------------------------------------
--- HÀM ÁP DỤNG FIX (TỰ ĐỘNG)
----------------------------------------------------------
-local function applyFix()
-    -- Lighting
-    Lighting.GlobalShadows = false
-    Lighting.Brightness = 2
-    Lighting.ClockTime = 14
-    Lighting.FogEnd = 9e9
-    Lighting.Ambient = Color3.fromRGB(255, 255, 255)
-    Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
-    
-    -- Xóa hiệu ứng Lighting
-    for _, v in pairs(Lighting:GetChildren()) do
-        if v:IsA("PostEffect") or v:IsA("Atmosphere") or v:IsA("BloomEffect") or
-           v:IsA("BlurEffect") or v:IsA("SunRaysEffect") or v:IsA("ColorCorrectionEffect") or
-           v:IsA("Sky") or v:IsA("Clouds") then
+for _, v in pairs(workspace:GetDescendants()) do
+    if v:IsA("Model") then
+        local n = string.lower(v.Name)
+        if (n:find("tree") or n:find("rock") or n:find("bush") or n:find("grass") or n:find("decor")) and not v:FindFirstChildWhichIsA("Humanoid") then
             v:Destroy()
         end
     end
-    
-    -- Terrain
-    if Terrain then
-        Terrain.WaterWaveSize = 0
-        Terrain.WaterWaveSpeed = 0
-        Terrain.WaterReflectance = 0
-        Terrain.WaterTransparency = 1
-        Terrain.Material = Enum.Material.SmoothPlastic
-    end
-    
-    -- Xóa VFX
-    removeAllVFX()
-    
-    -- Tối ưu parts
-    optimizeParts()
-    
-    -- Chất lượng đồ họa thấp nhất
-    settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
-    settings().Rendering.EnableShadowMap = false
-    settings().Rendering.FullScreenAntiAliasing = false
-    
-    print("✅ Đã áp dụng Siêu Fix Lag!")
-    warn("✅ BEOHUB - SIÊU FIX LAG ĐÃ BẬT!")
 end
 
----------------------------------------------------------
--- THEO DÕI VẬT THỂ MỚI (Tự động fix luôn)
----------------------------------------------------------
-Workspace.DescendantAdded:Connect(function(obj)
-    task.wait(0.1)
-    
-    -- Bỏ qua nếu nằm trong nhân vật
-    local parent = obj.Parent
-    local isCharacter = false
-    while parent do
-        if parent:FindFirstChildOfClass("Humanoid") then
-            isCharacter = true
-            break
+if terrain then
+    terrain.WaterWaveSize = 0
+    terrain.WaterWaveSpeed = 0
+    terrain.WaterReflectance = 0
+    terrain.WaterTransparency = 1
+    terrain.Decoration = false
+end
+
+local pg = lp:FindFirstChild("PlayerGui")
+if pg then
+    for _, v in pairs(pg:GetChildren()) do
+        if v.Name == "Chat" or v.Name == "Emotes" or v.Name == "TouchGui" or v.Name == "Notification" then
+            v.Enabled = false
         end
-        parent = parent.Parent
     end
-    if isCharacter then return end
-    
-    -- Xóa VFX mới
-    if obj:IsA("ParticleEmitter") or obj:IsA("Smoke") or obj:IsA("Fire") or
-       obj:IsA("Sparkles") or obj:IsA("Trail") or obj:IsA("Beam") then
-        obj:Destroy()
-    end
-    
-    -- Tối ưu part mới
-    if obj:IsA("BasePart") and not obj:IsA("MeshPart") then
-        obj.Material = Enum.Material.SmoothPlastic
-        obj.Reflectance = 0
-        obj.CastShadow = false
+end
+
+task.spawn(function()
+    while task.wait(30) do
+        pcall(function()
+            if collectgarbage then collectgarbage() end
+        end)
     end
 end)
 
----------------------------------------------------------
--- CHẠY FIX NGAY LẬP TỨC
----------------------------------------------------------
-applyFix()
-
-print("🔧 BeoHub - Siêu Fix Lag đã hoạt động!")
-print("📌 Fix: Xóa VFX, làm mịn khối, tắt shadow, ép đồ họa thấp")
-print("📌 Giữ nguyên nhân vật, chỉ fix map!")
+game:GetService("StarterGui"):SetCore("SendNotification", {
+    Title = "BeoHub",
+    Text = "Lag cleared!",
+    Duration = 3
+})
