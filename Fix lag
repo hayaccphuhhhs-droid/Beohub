@@ -12,6 +12,10 @@ end
 Lighting.GlobalShadows = false
 Lighting.FogEnd = 9e9
 Lighting.FogStart = 9e9
+Lighting.Brightness = 2
+Lighting.ClockTime = 14
+Lighting.Ambient = Color3.fromRGB(255, 255, 255)
+Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
 
 pcall(function()
     settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
@@ -61,6 +65,6 @@ end)
 
 game:GetService("StarterGui"):SetCore("SendNotification", {
     Title = "BeoHub",
-    Text = "Lag cleared!",
+    Text = "Lag cleared! Map brightened!",
     Duration = 3
 })
