@@ -93,7 +93,8 @@ if terrain then
 end
 
 -- Tắt chat/emote/danh sách người chơi. KHÔNG tắt Backpack và TouchGui
-pcall(function)
+pcall(function()
+    StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false)
     StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.EmotesMenu, false)
     StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
 end)
